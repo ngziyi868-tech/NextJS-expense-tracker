@@ -1,5 +1,5 @@
-import Nav from "@/components/Navigation";
+
 
 export default function Home() {
-  return <Nav />;
+  return <p>Hello</p>;
 }
