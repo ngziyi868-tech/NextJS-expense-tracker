@@ -2,6 +2,12 @@ import { currencyFormatter } from "@/lib/utils";
 
 import ExpenseCategoryItem from "@/components/ExpenseCategoryItem";
 
+import {Chart as ChartJS, ArcElement, Tooltip, Legend} from 'chart.js'
+
+import {Doughnut} from 'react-chartjs-2'
+
+ChartJS.register(ArcElement, Tooltip)
+
 const DUMMY_DATA = [
   {
     id: 1,
@@ -63,6 +69,13 @@ export default function Home() {
           })}
         </div>
       </section>
+
+      {/* Chart */}
+          <section className="py-6">
+          <h3 className="text-2xl">Stats</h3>
+          </section>
+
+      
     </main>
   );
 }
