@@ -48,16 +48,16 @@ export default function Home() {
         <button className="btn btn-primary-outline">+ Income</button>
       </section>
 
-      {/* Expense */}
+      {/* Expenses */}
       <section className="py-6">
         <h3 className="text-2xl">My Expenses</h3>
         <div className="flex flex-col gap-4 mt-6">
           {DUMMY_DATA.map((expense) => {
             return (
               <ExpenseCategoryItem
-                color="#000"
-                title="Entertainment"
-                amount={500}
+                color={expense.color}
+                title={expense.title}
+                amount={expense.amount}
               />
             );
           })}
