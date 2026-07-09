@@ -1,43 +1,45 @@
+"use client";
+
 import { currencyFormatter } from "@/lib/utils";
 
 import ExpenseCategoryItem from "@/components/ExpenseCategoryItem";
 
-import {Chart as ChartJS, ArcElement, Tooltip, Legend} from 'chart.js'
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 
-import {Doughnut} from 'react-chartjs-2'
+import { Doughnut } from "react-chartjs-2";
 
-ChartJS.register(ArcElement, Tooltip)
+ChartJS.register(ArcElement, Tooltip, Legend);
 
 const DUMMY_DATA = [
   {
     id: 1,
     title: "Entertainment",
     color: "#000",
-    amount: 500,
+    total: 500,
   },
   {
     id: 2,
     title: "Gass",
     color: "#009",
-    amount: 200,
+    total: 200,
   },
   {
     id: 3,
     title: "Fuel",
     color: "#000",
-    amount: 1200,
+    total: 1200,
   },
   {
     id: 4,
     title: "Movies",
     color: "#000",
-    amount: 800,
+    total: 800,
   },
   {
     id: 5,
     title: "Holiday",
     color: "#000",
-    amount: 2000,
+    total: 2000,
   },
 ];
 
@@ -61,9 +63,10 @@ export default function Home() {
           {DUMMY_DATA.map((expense) => {
             return (
               <ExpenseCategoryItem
+                key={expense.id}
                 color={expense.color}
                 title={expense.title}
-                amount={expense.amount}
+                total={expense.total}
               />
             );
           })}
@@ -71,11 +74,23 @@ export default function Home() {
       </section>
 
       {/* Chart */}
-          <section className="py-6">
-          <h3 className="text-2xl">Stats</h3>
-          </section>
-
-      
+      <section className="py-6">
+        <h3 className="text-2xl">Stats</h3>
+        <div className="w-1/2 mx-auto">
+          <Doughnut data={{
+            labels: DUMMY_DATA.map(expense=> expense.title),
+            datasets: [
+              {
+                label: 'Expenses',
+                data: DUMMY_DATA.map(expense=> expense.total),
+                backgroundColor: DUMMY_DATA.map(expense=>expense.color),
+                borderColor: ['#18181b'],
+                borderWidth: 5,
+              }
+            ]
+          }} />
+        </div>
+      </section>
     </main>
   );
 }
