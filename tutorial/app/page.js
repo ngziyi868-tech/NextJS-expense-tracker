@@ -6,6 +6,8 @@ import { currencyFormatter } from "@/lib/utils";
 
 import ExpenseCategoryItem from "@/components/ExpenseCategoryItem";
 
+import Modal from "@/components/Modal";
+
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 
 import { Doughnut } from "react-chartjs-2";
@@ -51,25 +53,9 @@ export default function Home() {
   return (
     <>
       {/* Modal */}
-
-      <div
-        style={{
-          transform: modalIsOpen ? " translateX(0%)" : "translateX(-200%)",
-        }}
-        className="absolute top-0 left-0 w-full h-full z-10 transition-all duration-500 "
-      >
-        <div className="container mx-auto max-w-2xl h-[80vh] rounded-3xl bg-slate-800 py-6 px-4">
-          <button
-            onClick={() => {
-              setModalIsOpen(false);
-            }}
-            className="w-10 h-10 mb-4 font-bold rounded-full bg-slate-600"
-          >
-            X
-          </button>
-          <h3>I am a modal</h3>
-        </div>
-      </div>
+      <Modal show={modalIsOpen} onClose={setModalIsOpen}>
+        <h3>Hello World</h3>
+      </Modal>
 
       <main className="container max-w-2xl px-6 mx-auto">
         <section className="py-3">
