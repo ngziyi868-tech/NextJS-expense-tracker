@@ -48,13 +48,41 @@ const DUMMY_DATA = [
 ];
 
 export default function Home() {
-  const [modalIsOpen, setModalIsOpen] = useState(true);
+  const [showAddIncomeModal, setShowAddIncomeModal] = useState(true);
 
   return (
     <>
-      {/* Modal */}
-      <Modal show={modalIsOpen} onClose={setModalIsOpen}>
-        <h3>Hello World</h3>
+      {/* Add Income Modal */}
+      <Modal show={showAddIncomeModal} onClose={setShowAddIncomeModal}>
+        <form className="flex flex-col gap-4">
+          <div className="input-group">
+            <label htmlFor="amount">Income Amount</label>
+            <input
+              className="px-4 py-2 bg-slate-600 rounded-xl"
+              id="amount"
+              type="number"
+              min={0.01}
+              step={0.01}
+              placeholder="Enter income amount"
+            />
+          </div>
+
+          <div className="input-group">
+            <label htmlFor="description">Description</label>
+            <input
+              className="px-4 py-2 bg-slate-600 rounded-xl"
+              name="description"
+              type="text"
+              placeholder="Enter income description"
+              required
+            />
+          </div>
+
+
+          <button type="submit" className="btn btn-primary">
+            Add entry
+          </button>
+        </form>
       </Modal>
 
       <main className="container max-w-2xl px-6 mx-auto">
@@ -64,15 +92,17 @@ export default function Home() {
         </section>
 
         <section className="flex items-center gap-2 py-3">
-          <button
-            onClick={() => {
-              setModalIsOpen(true);
-            }}
-            className="btn btn-primary"
-          >
+          <button onClick={() => {}} className="btn btn-primary">
             + Expenses
           </button>
-          <button className="btn btn-primary-outline">+ Income</button>
+          <button
+            onClick={() => {
+              setShowAddIncomeModal(true);
+            }}
+            className="btn btn-primary-outline"
+          >
+            + Income
+          </button>
         </section>
 
         {/* Expenses */}
