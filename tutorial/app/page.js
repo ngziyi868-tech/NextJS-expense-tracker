@@ -14,7 +14,7 @@ import { Doughnut } from "react-chartjs-2";
 
 //firebase
 import { db } from "@/lib/firebase";
-import { collection, addDoc } from "firebase/firestore";
+import { collection, addDoc, getDocs } from "firebase/firestore";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -53,11 +53,12 @@ const DUMMY_DATA = [
 
 export default function Home() {
   const [income, setIncome] = useState([]);
-  console.log(income)
+  console.log(income);
 
   const [showAddIncomeModal, setShowAddIncomeModal] = useState(false);
   const amountRef = useRef();
   const descriptionRef = useRef();
+
   //Handler Functions
 
   const addIncomeHandler = async (e) => {
@@ -73,6 +74,17 @@ export default function Home() {
 
     try {
       const docSnap = await addDoc(collectionRef, newIncome);
+
+      //Update state
+      setIncome((prevState) => {
+        return [
+          ...prevState,
+          {
+            id: docSnap.id,
+            ...newIncome,
+          },
+        ];
+      });
     } catch (error) {
       console.log(error.message);
     }
@@ -132,6 +144,20 @@ export default function Home() {
 
         <div className="flex flex-col gap-4 mt-6">
           <h3 className="text-2xl font-bold">Income History</h3>
+
+          {income.map((i) => {
+            return (
+              <div className="flex justify-between items-center" key={i.id}>
+                <div>
+                  <p className="font-semibold">{i.description}</p>
+                  <small className="text-xs">{i.createdAt.toISOString()}</small>
+                </div>
+                <p className="flex items-center gap-2">
+                  {currencyFormatter(i.amount)}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </Modal>
 
