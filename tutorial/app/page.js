@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 
 import { currencyFormatter } from "@/lib/utils";
 
@@ -48,18 +48,34 @@ const DUMMY_DATA = [
 ];
 
 export default function Home() {
-  const [showAddIncomeModal, setShowAddIncomeModal] = useState(true);
+  const [showAddIncomeModal, setShowAddIncomeModal] = useState(false);
+  const amountRef = useRef();
+  const descriptionRef = useRef();
+  //Handler Functions
+
+  const addIncomeHandler = (e) => {
+    e.preventDefault();
+
+    const newIncome = {
+      amount: amountRef.current.value,
+      description: descriptionRef.current.value,
+      createdAt: new Date()
+    };
+
+    console.log(newIncome);
+  };
 
   return (
     <>
       {/* Add Income Modal */}
       <Modal show={showAddIncomeModal} onClose={setShowAddIncomeModal}>
-        <form className="flex flex-col gap-4">
+        <form onSubmit={addIncomeHandler} className="flex flex-col gap-4">
           <div className="input-group">
             <label htmlFor="amount">Income Amount</label>
             <input
-              id="amount"
               type="number"
+              name="amount"
+              ref={amountRef}
               min={0.01}
               step={0.01}
               placeholder="Enter income amount"
@@ -70,12 +86,12 @@ export default function Home() {
             <label htmlFor="description">Description</label>
             <input
               name="description"
+              ref={descriptionRef}
               type="text"
               placeholder="Enter income description"
               required
             />
           </div>
-
 
           <button type="submit" className="btn btn-primary">
             Add entry
