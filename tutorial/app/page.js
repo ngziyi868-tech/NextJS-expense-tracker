@@ -58,7 +58,6 @@ export default function Home() {
           <div className="input-group">
             <label htmlFor="amount">Income Amount</label>
             <input
-              className="px-4 py-2 bg-slate-600 rounded-xl"
               id="amount"
               type="number"
               min={0.01}
@@ -70,7 +69,6 @@ export default function Home() {
           <div className="input-group">
             <label htmlFor="description">Description</label>
             <input
-              className="px-4 py-2 bg-slate-600 rounded-xl"
               name="description"
               type="text"
               placeholder="Enter income description"
