@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import { currencyFormatter } from "@/lib/utils";
 
@@ -11,6 +11,10 @@ import Modal from "@/components/Modal";
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 
 import { Doughnut } from "react-chartjs-2";
+
+//firebase
+import { db } from "@/lib/firebase";
+import { collection, addDoc } from "firebase/firestore";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -48,22 +52,50 @@ const DUMMY_DATA = [
 ];
 
 export default function Home() {
+  const [income, setIncome] = useState([]);
+  console.log(income)
+
   const [showAddIncomeModal, setShowAddIncomeModal] = useState(false);
   const amountRef = useRef();
   const descriptionRef = useRef();
   //Handler Functions
 
-  const addIncomeHandler = (e) => {
+  const addIncomeHandler = async (e) => {
     e.preventDefault();
 
     const newIncome = {
       amount: amountRef.current.value,
       description: descriptionRef.current.value,
-      createdAt: new Date()
+      createdAt: new Date(),
     };
 
-   
+    const collectionRef = collection(db, "income");
+
+    try {
+      const docSnap = await addDoc(collectionRef, newIncome);
+    } catch (error) {
+      console.log(error.message);
+    }
   };
+
+  useEffect(() => {
+    const getIncomeData = async () => {
+      const collectionRef = collection(db, "income");
+      const docsSnap = await getDocs(collectionRef);
+
+      const data = docsSnap.docs.map((doc) => {
+        return {
+          id: doc.id,
+          ...doc.data(),
+          createdAt: new Date(doc.data().createdAt.toMillis()),
+        };
+      });
+
+      setIncome(data);
+    };
+
+    getIncomeData();
+  }, []);
 
   return (
     <>
@@ -97,6 +129,10 @@ export default function Home() {
             Add entry
           </button>
         </form>
+
+        <div className="flex flex-col gap-4 mt-6">
+          <h3 className="text-2xl font-bold">Income History</h3>
+        </div>
       </Modal>
 
       <main className="container max-w-2xl px-6 mx-auto">
