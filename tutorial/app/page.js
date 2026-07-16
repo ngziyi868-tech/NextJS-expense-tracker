@@ -62,7 +62,7 @@ export default function Home() {
       createdAt: new Date()
     };
 
-    console.log(newIncome);
+   
   };
 
   return (
