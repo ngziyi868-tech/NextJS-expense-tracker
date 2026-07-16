@@ -12,18 +12,7 @@ import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
 
 import { Doughnut } from "react-chartjs-2";
 
-//firebase
-import { db } from "@/lib/firebase";
-import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  deleteDoc,
-} from "firebase/firestore";
 
-//Icons
-import { FaRegTrashAlt } from "react-icons/fa";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -65,74 +54,7 @@ export default function Home() {
   console.log(income);
 
   const [showAddIncomeModal, setShowAddIncomeModal] = useState(false);
-  const amountRef = useRef();
-  const descriptionRef = useRef();
 
-  //Handler Functions
-
-  const addIncomeHandler = async (e) => {
-    e.preventDefault();
-
-    const newIncome = {
-      amount: amountRef.current.value,
-      description: descriptionRef.current.value,
-      createdAt: new Date(),
-    };
-
-    const collectionRef = collection(db, "income");
-
-    try {
-      const docSnap = await addDoc(collectionRef, newIncome);
-
-      //Update state
-      setIncome((prevState) => {
-        return [
-          ...prevState,
-          {
-            id: docSnap.id,
-            ...newIncome,
-          },
-        ];
-      });
-
-      descriptionRef.current.value = "";
-      amountRef.current.value = "";
-    } catch (error) {
-      console.log(error.message);
-    }
-  };
-
-  const deleteIncomeEntryHandler = async (incomeId) => {
-    const docRef = doc(db, "income", incomeId);
-    try {
-      await deleteDoc(docRef);
-      setIncome((prevState) => {
-        return prevState.filter((i) => i.id !== incomeId);
-      });
-      //Update State
-    } catch (error) {
-      console.log(error.message);
-    }
-  };
-
-  useEffect(() => {
-    const getIncomeData = async () => {
-      const collectionRef = collection(db, "income");
-      const docsSnap = await getDocs(collectionRef);
-
-      const data = docsSnap.docs.map((doc) => {
-        return {
-          id: doc.id,
-          ...doc.data(),
-          createdAt: new Date(doc.data().createdAt.toMillis()),
-        };
-      });
-
-      setIncome(data);
-    };
-
-    getIncomeData();
-  }, []);
 
   return (
     <>
