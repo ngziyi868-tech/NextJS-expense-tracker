@@ -1,4 +1,4 @@
-import { useRef, useEffect, useContext } from "react";
+import { useRef, useContext } from "react";
 import { currencyFormatter } from "@/lib/utils";
 
 import { financeContext } from "@/lib/store/finance-context";
@@ -8,7 +8,7 @@ import { FaRegTrashAlt } from "react-icons/fa";
 
 import Modal from "@/components/Modal";
 
-function AddIncomeModal({ show, OnClose }) {
+function AddIncomeModal({ show, onClose }) {
   const amountRef = useRef();
   const descriptionRef = useRef();
 
@@ -21,7 +21,7 @@ function AddIncomeModal({ show, OnClose }) {
     e.preventDefault();
 
     const newIncome = {
-      amount: amountRef.current.value,
+      amount: +amountRef.current.value,
       description: descriptionRef.current.value,
       createdAt: new Date(),
     };
@@ -44,7 +44,7 @@ function AddIncomeModal({ show, OnClose }) {
   };
 
   return (
-    <Modal show={show} onClose={OnClose}>
+    <Modal show={show} onClose={onClose}>
       <form onSubmit={addIncomeHandler} className="flex flex-col gap-4">
         <div className="input-group">
           <label htmlFor="amount">Income Amount</label>
