@@ -31,40 +31,7 @@ function AddIncomeModal({ show, Onclose }) {
       createdAt: new Date(),
     };
 
-    const collectionRef = collection(db, "income");
-
-    try {
-      const docSnap = await addDoc(collectionRef, newIncome);
-
-      //Update state
-      setIncome((prevState) => {
-        return [
-          ...prevState,
-          {
-            id: docSnap.id,
-            ...newIncome,
-          },
-        ];
-      });
-
-      descriptionRef.current.value = "";
-      amountRef.current.value = "";
-    } catch (error) {
-      console.log(error.message);
-    }
-  };
-
-  const deleteIncomeEntryHandler = async (incomeId) => {
-    const docRef = doc(db, "income", incomeId);
-    try {
-      await deleteDoc(docRef);
-      setIncome((prevState) => {
-        return prevState.filter((i) => i.id !== incomeId);
-      });
-      //Update State
-    } catch (error) {
-      console.log(error.message);
-    }
+   
   };
 
   useEffect(() => {

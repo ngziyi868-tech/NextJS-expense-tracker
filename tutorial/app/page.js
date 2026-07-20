@@ -48,7 +48,7 @@ const DUMMY_DATA = [
 ];
 
 export default function Home() {
-  console.log(income);
+
 
   const [showAddIncomeModal, setShowAddIncomeModal] = useState(false);
 
