@@ -1,24 +1,19 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useContext } from "react";
 import { currencyFormatter } from "@/lib/utils";
 
-//firebase
-import { db } from "@/lib/firebase";
-import {
-  collection,
-  addDoc,
-  getDocs,
-  doc,
-  deleteDoc,
-} from "firebase/firestore";
+import { financeContext } from "@/lib/store/finance-context";
 
 //Icons
 import { FaRegTrashAlt } from "react-icons/fa";
 
 import Modal from "@/components/Modal";
 
-function AddIncomeModal({ show, Onclose }) {
+function AddIncomeModal({ show, OnClose }) {
   const amountRef = useRef();
   const descriptionRef = useRef();
+
+  const { income, addIncomeItem, removeIncomeItem } =
+    useContext(financeContext);
 
   //Handler Functions
 
@@ -31,30 +26,25 @@ function AddIncomeModal({ show, Onclose }) {
       createdAt: new Date(),
     };
 
-   
+    try {
+      await addIncomeItem(newIncome);
+      descriptionRef.current.value = "";
+      amountRef.current.value = "";
+    } catch (error) {
+      console.log(error.message);
+    }
   };
 
-  useEffect(() => {
-    const getIncomeData = async () => {
-      const collectionRef = collection(db, "income");
-      const docsSnap = await getDocs(collectionRef);
-
-      const data = docsSnap.docs.map((doc) => {
-        return {
-          id: doc.id,
-          ...doc.data(),
-          createdAt: new Date(doc.data().createdAt.toMillis()),
-        };
-      });
-
-      setIncome(data);
-    };
-
-    getIncomeData();
-  }, []);
+  const deleteIncomeEntryHandler = async (incomeId) => {
+    try {
+      await removeIncomeItem(incomeId);
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
 
   return (
-    <Modal show={show} onClose={Onclose}>
+    <Modal show={show} onClose={OnClose}>
       <form onSubmit={addIncomeHandler} className="flex flex-col gap-4">
         <div className="input-group">
           <label htmlFor="amount">Income Amount</label>

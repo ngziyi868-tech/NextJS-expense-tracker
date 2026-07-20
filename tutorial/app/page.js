@@ -20,6 +20,7 @@ const DUMMY_DATA = [
     title: "Entertainment",
     color: "#000",
     total: 500,
+    
   },
   {
     id: 2,

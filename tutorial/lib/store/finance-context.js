@@ -1,8 +1,18 @@
 "use client";
 
-import { createContext, useState } from "react";
+import { createContext, useState, useEffect } from "react";
 
-const financeContext = createContext({
+//firebase
+import { db } from "@/lib/firebase";
+import {
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  deleteDoc,
+} from "firebase/firestore";
+
+export const financeContext = createContext({
   income: [],
   addIncomeItem: async () => {},
   removeIncomeItem: async () => {},
@@ -11,7 +21,7 @@ const financeContext = createContext({
 export default function FinanceContextProvider({ children }) {
   const [income, setIncome] = useState([]);
 
-  const addIncomeItem = async () => {
+  const addIncomeItem = async (newIncome) => {
     const collectionRef = collection(db, "income");
 
     try {
@@ -27,15 +37,12 @@ export default function FinanceContextProvider({ children }) {
           },
         ];
       });
-
-      descriptionRef.current.value = "";
-      amountRef.current.value = "";
     } catch (error) {
       console.log(error.message);
+      throw error;
     }
   };
-
-  const deleteIncomeEntryHandler = async (incomeId) => {
+  const removeIncomeItem = async (incomeId) => {
     const docRef = doc(db, "income", incomeId);
     try {
       await deleteDoc(docRef);
@@ -45,11 +52,30 @@ export default function FinanceContextProvider({ children }) {
       //Update State
     } catch (error) {
       console.log(error.message);
+      throw error;
     }
   };
-  const removeIncomeItem = async () => {};
 
   const values = { income, addIncomeItem, removeIncomeItem };
+
+  useEffect(() => {
+    const getIncomeData = async () => {
+      const collectionRef = collection(db, "income");
+      const docsSnap = await getDocs(collectionRef);
+
+      const data = docsSnap.docs.map((doc) => {
+        return {
+          id: doc.id,
+          ...doc.data(),
+          createdAt: new Date(doc.data().createdAt.toMillis()),
+        };
+      });
+
+      setIncome(data);
+    };
+
+    getIncomeData();
+  }, []);
 
   return (
     <financeContext.Provider value={values}>{children}</financeContext.Provider>
