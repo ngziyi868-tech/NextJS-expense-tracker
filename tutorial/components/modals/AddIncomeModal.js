@@ -144,3 +144,5 @@ function AddIncomeModal({ show, Onclose }) {
     </Modal>
   );
 }
+
+export default AddIncomeModal;
