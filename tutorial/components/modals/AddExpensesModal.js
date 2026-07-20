@@ -1,9 +1,11 @@
-import Modal from "../Modal"
+import Modal from "../Modal";
 
-function AddExpensesModal(){
+function AddExpensesModal({ show, onClose }) {
+  return (
     <Modal show={show} onClose={onClose}>
-        <h3>Hello, I am an expenses </h3>
+      <h3>Hello, I am an expenses</h3>
     </Modal>
+  );
 }
 
-export default AddExpensesModal
+export default AddExpensesModal;
