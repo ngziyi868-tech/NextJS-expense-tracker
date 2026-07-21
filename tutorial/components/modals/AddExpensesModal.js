@@ -1,9 +1,69 @@
+import { useContext, useState } from "react";
+
+import { financeContext } from "@/lib/store/finance-context";
+
 import Modal from "../Modal";
 
 function AddExpensesModal({ show, onClose }) {
+  const [expenseAmount, setExpenseAmount] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("null");
+
+  const { expenses } = useContext(financeContext);
   return (
     <Modal show={show} onClose={onClose}>
-      <h3>Hello, I am an expenses</h3>
+      <div className="flex flex-col gap-4">
+        <label>Enter an amount...</label>
+        <input
+          type="number"
+          min={0.01}
+          step={0.01}
+          placeholder="Enter expense amount"
+          value={expenseAmount}
+          onChange={(e) => {
+            setExpenseAmount(e.target.value);
+          }}
+        />
+      </div>
+
+      {/*  Expenses categories */}
+      {expenseAmount > 0 && (
+      <div className="flex flex-col gap-4 mt-6">
+        {expenses.map((expense) => {
+          return (
+            <button
+              key={expense.id}
+              onClick={() => {
+                setSelectedCategory(expense.id);
+              }}
+            >
+              <div style={{
+                boxShadow: expense.id === selectedCategory ? "1px 1px 4px":"none"
+              }}
+                className="flex items-center justify-between px-4 py-4 bg-slate-700 rounded-3xl">
+                <div className="flex items-center gap-2">
+                  {/*  Colored cirlce */}
+                  <div
+                    className="w-[25px] h-[25px] rounded-full"
+                    style={{
+                      backgroundColor: expense.color,
+                    }}
+                  />
+                  <h4 className="capitalize">{expense.title}</h4>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      )}
+
+      {expenseAmount > 0 && selectedCategory &&(
+        <button className="btn btn-primary"
+        onClick={addExpenseItemHandler}>
+
+            Add Expense
+        </button>
+      )}
     </Modal>
   );
 }
