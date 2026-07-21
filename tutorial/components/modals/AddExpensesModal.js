@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
 import { useContext, useState } from "react";
 
 import { financeContext } from "@/lib/store/finance-context";
 
-import {v4 as uuidv4} from "uuid"
+import { v4 as uuidv4 } from "uuid";
 
 import Modal from "../Modal";
 
@@ -12,27 +12,31 @@ function AddExpensesModal({ show, onClose }) {
   const [expenseAmount, setExpenseAmount] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
 
-  const { expenses } = useContext(financeContext);
+  const { expenses, addExpenseItem } = useContext(financeContext);
 
   const addExpenseItemHandler = () => {
     const expense = expenses.find((e) => {
       return e.id === selectedCategory;
     });
-    
+
     const newExpense = {
       color: expense.color,
       title: expense.title,
       total: expense.total + +expenseAmount,
-      items: [...expense.items,
+      items: [
+        ...expense.items,
         {
-            amount: +expenseAmount,
-            createdAt: new Date(),
-            id: uuidv4(),
-        }
-      ]
+          amount: +expenseAmount,
+          createdAt: new Date(),
+          id: uuidv4(),
+        },
+      ],
     };
-    
-    console.log(newExpense)
+
+    console.log(newExpense);
+    setExpenseAmount("");
+    setSelectedCategory(null);
+    onClose();
   };
 
   return (
@@ -54,6 +58,7 @@ function AddExpensesModal({ show, onClose }) {
       {/*  Expenses categories */}
       {expenseAmount > 0 && (
         <div className="flex flex-col gap-4 mt-6">
+            <h3 className="text-2xl capitalize">Select Expense category</h3>
           {expenses.map((expense) => {
             return (
               <button
@@ -87,9 +92,11 @@ function AddExpensesModal({ show, onClose }) {
       )}
 
       {expenseAmount > 0 && selectedCategory && (
-        <button className="btn btn-primary" onClick={addExpenseItemHandler}>
-          Add Expense
-        </button>
+        <div className="mt-6">
+          <button className="btn btn-primary" onClick={addExpenseItemHandler}>
+            Add Expense
+          </button>
+        </div>
       )}
     </Modal>
   );
