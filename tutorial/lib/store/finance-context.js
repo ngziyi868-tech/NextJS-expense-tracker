@@ -29,13 +29,13 @@ export default function FinanceContextProvider({ children }) {
     const docRef = doc(db, "expenses", expenseCategoryId);
 
     try {
-      await updateDoc(db, { ...newExpense });
+      await updateDoc(docRef, { ...newExpense });
 
       //Update State
       setExpenses((prevState) => {
         const updatedExpenses = [...prevState];
 
-        const foundIndex = updatedExpenses.find((expense) => {
+        const foundIndex = updatedExpenses.findIndex((expense) => {
           return expense.id === expenseCategoryId;
         });
 

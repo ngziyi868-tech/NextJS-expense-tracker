@@ -14,7 +14,7 @@ function AddExpensesModal({ show, onClose }) {
 
   const { expenses, addExpenseItem } = useContext(financeContext);
 
-  const addExpenseItemHandler = () => {
+  const addExpenseItemHandler = async () => {
     const expense = expenses.find((e) => {
       return e.id === selectedCategory;
     });
@@ -33,10 +33,16 @@ function AddExpensesModal({ show, onClose }) {
       ],
     };
 
-    console.log(newExpense);
-    setExpenseAmount("");
-    setSelectedCategory(null);
-    onClose();
+    try {
+     await addExpenseItem(selectedCategory, newExpense);
+
+      console.log(newExpense);
+      setExpenseAmount("");
+      setSelectedCategory(null);
+      onClose();
+    } catch (error) {
+      console.log(error.message)
+    }
   };
 
   return (
@@ -58,7 +64,17 @@ function AddExpensesModal({ show, onClose }) {
       {/*  Expenses categories */}
       {expenseAmount > 0 && (
         <div className="flex flex-col gap-4 mt-6">
-            <h3 className="text-2xl capitalize">Select Expense category</h3>
+          <div className="flex items-center justify-between">
+          <h3 className="text-2xl capitalize">Select Expense category</h3>
+          <button className="text-lime-400">+ New Category</button>
+          </div>
+
+          <div>
+            <input />
+          </div>
+
+
+
           {expenses.map((expense) => {
             return (
               <button
