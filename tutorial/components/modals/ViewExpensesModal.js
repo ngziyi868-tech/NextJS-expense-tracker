@@ -1,15 +1,38 @@
-import { currencyFormatter } from "@/lib/utils";
+import { useContext } from "react";
+import { financeContext } from "@/lib/store/finance-context";
+
+
 import Modal from "../Modal";
+import { currencyFormatter } from "@/lib/utils";
+
 import { FaRegTrashAlt } from "react-icons/fa";
 
 function ViewExpenseModal({ show, onClose, expense }) {
+    const {deleteExpenseItem, deleteExpenseCategory}= useContext(financeContext)
+
+    const deleteExpenseHandler= async()=>{
+        try {
+            await deleteExpenseCategory(expense.id)
+        } catch (error) {
+            console.log(error.message)
+        }
+    }
+
   const deleteExpenseItemHandler = async (item) => {
     try {
-        //Remove the item from the list
-        const updatedItems=expense.items.filter((i)=>i.id!==item.id)
-        //Update
+      //Remove the item from the list
+      const updatedItems = expense.items.filter((i) => i.id !== item.id);
+
+      //Update the expense balance
+      const updatedExpense = {
+        items: [...updatedItems],
+        total: expense.total - item.amount,
+
+      };
+
+      await deleteExpenseItem(updatedExpense, expense.id)
     } catch (error) {
-        
+      console.log(error.message);
     }
   };
 
@@ -17,7 +40,7 @@ function ViewExpenseModal({ show, onClose, expense }) {
     <Modal show={show} onClose={onClose}>
       <div className="flex items-center justify-between">
         <h2 className="text-4xl">{expense.title}</h2>
-        <button className="btn btn-danger">Delete</button>
+        <button onClick={deleteExpenseHandler} className="btn btn-danger">Delete</button>
       </div>
 
       <div>

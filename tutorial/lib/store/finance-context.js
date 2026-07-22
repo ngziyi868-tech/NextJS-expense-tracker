@@ -20,36 +20,37 @@ export const financeContext = createContext({
   removeIncomeItem: async () => {},
   addExpenseItem: async () => {},
   addCategory: async () => {},
+  deleteExpenseItem: async () => {},
+  deleteExpenseCategory: async () => {},
 });
 
 export default function FinanceContextProvider({ children }) {
   const [income, setIncome] = useState([]);
   const [expenses, setExpenses] = useState([]);
 
-  const addCategory=async(category)=>{
+  const addCategory = async (category) => {
     try {
-      const collectionRef = collection(db,"expenses")
+      const collectionRef = collection(db, "expenses");
 
-      const docSnap=await addDoc(collectionRef,{
+      const docSnap = await addDoc(collectionRef, {
         ...category,
-        items:[]
-      })
+        items: [],
+      });
 
-      setExpenses(prevExpenses => {
-        return[
+      setExpenses((prevExpenses) => {
+        return [
           ...prevExpenses,
           {
             id: docSnap.id,
-            items:[],
-            ...category
-          }
-        ]
-      })
+            items: [],
+            ...category,
+          },
+        ];
+      });
     } catch (error) {
-      throw error
+      throw error;
     }
-  }
-
+  };
 
   const addExpenseItem = async (expenseCategoryId, newExpense) => {
     const docRef = doc(db, "expenses", expenseCategoryId);
@@ -72,6 +73,42 @@ export default function FinanceContextProvider({ children }) {
     } catch (error) {
       throw error;
     }
+  };
+
+  const deleteExpenseItem = async (updatedExpense, expenseCategoryId) => {
+    try {
+      const docRef = doc(db, "expenses", expenseCategoryId);
+      await updateDoc(docRef, {
+        ...updatedExpense,
+      });
+      setExpenses((prevExpenses) => {
+        const updatedExpenses = [...prevExpenses];
+        const pos = updatedExpenses.findIndex(
+          (ex) => ex.id === expenseCategoryId,
+        );
+        updatedExpenses[pos].items = [...updatedExpense.items];
+        updatedExpenses[pos].total = [...updatedExpense.items];
+
+        return updatedExpenses;
+      });
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const deleteExpenseCategory = async (expenseCategoryId) => {
+    try {
+      const docRef = doc(db, "expenses", expenseCategoryId);
+      await deleteDoc(docRef);
+
+      setExpenses((prevExpenses) => {
+        const updatedExpenses = prevExpenses.filter(
+          (expense) => expense.id !== expenseCategoryId,
+        );
+
+        return [...updatedExpenses];
+      });
+    } catch (error) {}
   };
 
   const addIncomeItem = async (newIncome) => {
@@ -115,7 +152,9 @@ export default function FinanceContextProvider({ children }) {
     addIncomeItem,
     removeIncomeItem,
     addExpenseItem,
-    addCategory
+    addCategory,
+    deleteExpenseItem,
+    deleteExpenseCategory,
   };
 
   useEffect(() => {
