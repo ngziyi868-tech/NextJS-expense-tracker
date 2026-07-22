@@ -19,11 +19,37 @@ export const financeContext = createContext({
   addIncomeItem: async () => {},
   removeIncomeItem: async () => {},
   addExpenseItem: async () => {},
+  addCategory: async () => {},
 });
 
 export default function FinanceContextProvider({ children }) {
   const [income, setIncome] = useState([]);
   const [expenses, setExpenses] = useState([]);
+
+  const addCategory=async(category)=>{
+    try {
+      const collectionRef = collection(db,"expenses")
+
+      const docSnap=await addDoc(collectionRef,{
+        ...category,
+        items:[]
+      })
+
+      setExpenses(prevExpenses => {
+        return[
+          ...prevExpenses,
+          {
+            id: docSnap.id,
+            items:[],
+            ...category
+          }
+        ]
+      })
+    } catch (error) {
+      throw error
+    }
+  }
+
 
   const addExpenseItem = async (expenseCategoryId, newExpense) => {
     const docRef = doc(db, "expenses", expenseCategoryId);
@@ -89,6 +115,7 @@ export default function FinanceContextProvider({ children }) {
     addIncomeItem,
     removeIncomeItem,
     addExpenseItem,
+    addCategory
   };
 
   useEffect(() => {
