@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useContext, useState, useRef } from "react";
 
 import { financeContext } from "@/lib/store/finance-context";
 
@@ -11,8 +11,12 @@ import Modal from "../Modal";
 function AddExpensesModal({ show, onClose }) {
   const [expenseAmount, setExpenseAmount] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [showAddExpense, setShowAddExpense] = useState(false);
 
   const { expenses, addExpenseItem } = useContext(financeContext);
+
+  const titleRef = useRef();
+  const colorRef = useRef();
 
   const addExpenseItemHandler = async () => {
     const expense = expenses.find((e) => {
@@ -34,14 +38,14 @@ function AddExpensesModal({ show, onClose }) {
     };
 
     try {
-     await addExpenseItem(selectedCategory, newExpense);
+      await addExpenseItem(selectedCategory, newExpense);
 
       console.log(newExpense);
       setExpenseAmount("");
       setSelectedCategory(null);
       onClose();
     } catch (error) {
-      console.log(error.message)
+      console.log(error.message);
     }
   };
 
@@ -65,15 +69,33 @@ function AddExpensesModal({ show, onClose }) {
       {expenseAmount > 0 && (
         <div className="flex flex-col gap-4 mt-6">
           <div className="flex items-center justify-between">
-          <h3 className="text-2xl capitalize">Select Expense category</h3>
-          <button className="text-lime-400">+ New Category</button>
+            <h3 className="text-2xl capitalize">Select Expense category</h3>
+            <button
+              onClick={() => {
+                setShowAddExpense(true);
+              }}
+              className="text-lime-400"
+            >
+              + New Category
+            </button>
           </div>
 
-          <div>
-            <input />
-          </div>
-
-
+          {showAddExpense && (
+            <div className="flex items-center justify-between">
+              <input type="text" placeholder="Enter Title" ref={titleRef} />
+              <label>Pick Color</label>
+              <input type="color" className="w-24 h-10" ref={colorRef} />{" "}
+              <button className="btn btn-primary-outline">Create</button>
+              <button
+                onClick={() => {
+                  setShowAddExpense(false);
+                }}
+                className="btn btn-danger"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
 
           {expenses.map((expense) => {
             return (
