@@ -2,6 +2,7 @@
 import { initializeApp } from "firebase/app";
 
 import { getFirestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 // TODO: Add SDKs for Firebase products that you want to use
 // https://firebase.google.com/docs/web/setup#available-libraries
 
@@ -12,11 +13,12 @@ const firebaseConfig = {
   projectId: "finance-tracker-bc33d",
   storageBucket: "finance-tracker-bc33d.firebasestorage.app",
   messagingSenderId: "1027276205675",
-  appId: "1:1027276205675:web:fb245a7ad99dc72e524b2e"
+  appId: "1:1027276205675:web:fb245a7ad99dc72e524b2e",
 };
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
-export {app, db}
+export { app, db, auth };
