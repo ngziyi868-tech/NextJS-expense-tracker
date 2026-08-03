@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useState, useEffect } from "react";
+import { createContext, useState, useEffect, useContext } from "react";
 
-//firebase
+import { authContext } from "@/lib/store/auth-context";
+
+// Firebase
 import { db } from "@/lib/firebase";
 import {
   collection,
@@ -11,6 +13,8 @@ import {
   doc,
   deleteDoc,
   updateDoc,
+  query,
+  where,
 } from "firebase/firestore";
 
 export const financeContext = createContext({
@@ -28,11 +32,14 @@ export default function FinanceContextProvider({ children }) {
   const [income, setIncome] = useState([]);
   const [expenses, setExpenses] = useState([]);
 
+  const { user } = useContext(authContext);
+
   const addCategory = async (category) => {
     try {
       const collectionRef = collection(db, "expenses");
 
       const docSnap = await addDoc(collectionRef, {
+        uid: user.uid,
         ...category,
         items: [],
       });
@@ -42,6 +49,7 @@ export default function FinanceContextProvider({ children }) {
           ...prevExpenses,
           {
             id: docSnap.id,
+            uid: user.uid,
             items: [],
             ...category,
           },
@@ -58,7 +66,7 @@ export default function FinanceContextProvider({ children }) {
     try {
       await updateDoc(docRef, { ...newExpense });
 
-      //Update State
+      // Update State
       setExpenses((prevState) => {
         const updatedExpenses = [...prevState];
 
@@ -84,11 +92,10 @@ export default function FinanceContextProvider({ children }) {
       setExpenses((prevExpenses) => {
         const updatedExpenses = [...prevExpenses];
         const pos = updatedExpenses.findIndex(
-          (ex) => ex.id === expenseCategoryId,
+          (ex) => ex.id === expenseCategoryId
         );
         updatedExpenses[pos].items = [...updatedExpense.items];
-        updatedExpenses[pos].total = [...updatedExpense.items];
-
+        updatedExpenses[pos].total = updatedExpense.total;
         return updatedExpenses;
       });
     } catch (error) {
@@ -103,12 +110,14 @@ export default function FinanceContextProvider({ children }) {
 
       setExpenses((prevExpenses) => {
         const updatedExpenses = prevExpenses.filter(
-          (expense) => expense.id !== expenseCategoryId,
+          (expense) => expense.id !== expenseCategoryId
         );
 
         return [...updatedExpenses];
       });
-    } catch (error) {}
+    } catch (error) {
+      throw error;
+    }
   };
 
   const addIncomeItem = async (newIncome) => {
@@ -117,7 +126,7 @@ export default function FinanceContextProvider({ children }) {
     try {
       const docSnap = await addDoc(collectionRef, newIncome);
 
-      //Update state
+      // Update state
       setIncome((prevState) => {
         return [
           ...prevState,
@@ -139,7 +148,7 @@ export default function FinanceContextProvider({ children }) {
       setIncome((prevState) => {
         return prevState.filter((i) => i.id !== incomeId);
       });
-      //Update State
+      // Update State
     } catch (error) {
       console.log(error.message);
       throw error;
@@ -158,9 +167,13 @@ export default function FinanceContextProvider({ children }) {
   };
 
   useEffect(() => {
+    if (!user) return;
+
     const getIncomeData = async () => {
       const collectionRef = collection(db, "income");
-      const docsSnap = await getDocs(collectionRef);
+      const q = query(collectionRef, where("uid", "==", user.uid));
+
+      const docsSnap = await getDocs(q);
 
       const data = docsSnap.docs.map((doc) => {
         return {
@@ -175,7 +188,8 @@ export default function FinanceContextProvider({ children }) {
 
     const getExpensesData = async () => {
       const collectionRef = collection(db, "expenses");
-      const docsSnap = await getDocs(collectionRef);
+      const q = query(collectionRef, where("uid", "==", user.uid));
+      const docsSnap = await getDocs(q);
 
       const data = docsSnap.docs.map((doc) => {
         return {
@@ -189,7 +203,7 @@ export default function FinanceContextProvider({ children }) {
 
     getIncomeData();
     getExpensesData();
-  }, []);
+  }, [user]);
 
   return (
     <financeContext.Provider value={values}>{children}</financeContext.Provider>
