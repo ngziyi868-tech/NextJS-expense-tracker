@@ -12,9 +12,9 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         <AuthContextProvider>
-        <FinanceContextProvider>
-          <Nav /> {children}
-        </FinanceContextProvider>
+          <FinanceContextProvider>
+            <Nav /> {children}
+          </FinanceContextProvider>
         </AuthContextProvider>
       </body>
     </html>

@@ -7,7 +7,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   signOut,
-} from "firebase/auth/web-extension";
+} from "firebase/auth";
 import { useAuthState } from "react-firebase-hooks/auth";
 
 export const authContext = createContext({
@@ -40,5 +40,6 @@ export default function AuthContextProvider({ children }) {
     googleLoginHandler,
     logout,
   };
-  return <AuthContext.Provider value={values}>{children}</AuthContext.Provider>;
+
+  return <authContext.Provider value={values}>{children}</authContext.Provider>;
 }
