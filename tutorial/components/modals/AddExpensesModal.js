@@ -8,6 +8,8 @@ import { v4 as uuidv4 } from "uuid";
 
 import Modal from "../Modal";
 
+import { toast } from "react-toastify";
+
 function AddExpensesModal({ show, onClose }) {
   const [expenseAmount, setExpenseAmount] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -57,6 +59,7 @@ function AddExpensesModal({ show, onClose }) {
      try {
       await addCategory({title,color,total:0})
       setShowAddExpense(false)
+      toast.success("Category created!")
      } catch (error) {
       console.log(error.message)
      }
