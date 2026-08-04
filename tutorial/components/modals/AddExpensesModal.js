@@ -46,24 +46,26 @@ function AddExpensesModal({ show, onClose }) {
       setExpenseAmount("");
       setSelectedCategory(null);
       onClose();
+      toast.success("Expense Item Added!");
     } catch (error) {
       console.log(error.message);
+      toast.error(error.message);
     }
   };
 
-  const addCategoryHandler=async()=>{
-    const title = titleRef.current.value
-     const color = colorRef.current.value
+  const addCategoryHandler = async () => {
+    const title = titleRef.current.value;
+    const color = colorRef.current.value;
 
-
-     try {
-      await addCategory({title,color,total:0})
-      setShowAddExpense(false)
-      toast.success("Category created!")
-     } catch (error) {
-      console.log(error.message)
-     }
-  }
+    try {
+      await addCategory({ title, color, total: 0 });
+      setShowAddExpense(false);
+      toast.success("Category created!");
+    } catch (error) {
+      console.log(error.message);
+      toast.error(error.message);
+    }
+  };
 
   return (
     <Modal show={show} onClose={onClose}>
@@ -101,7 +103,12 @@ function AddExpensesModal({ show, onClose }) {
               <input type="text" placeholder="Enter Title" ref={titleRef} />
               <label>Pick Color</label>
               <input type="color" className="w-24 h-10" ref={colorRef} />{" "}
-              <button onClick={addCategoryHandler} className="btn btn-primary-outline">Create</button>
+              <button
+                onClick={addCategoryHandler}
+                className="btn btn-primary-outline"
+              >
+                Create
+              </button>
               <button
                 onClick={() => {
                   setShowAddExpense(false);

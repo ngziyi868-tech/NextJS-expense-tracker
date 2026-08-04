@@ -1,22 +1,25 @@
 import { useContext } from "react";
 import { financeContext } from "@/lib/store/finance-context";
 
-
 import Modal from "../Modal";
 import { currencyFormatter } from "@/lib/utils";
 
 import { FaRegTrashAlt } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 function ViewExpenseModal({ show, onClose, expense }) {
-    const {deleteExpenseItem, deleteExpenseCategory}= useContext(financeContext)
+  const { deleteExpenseItem, deleteExpenseCategory } =
+    useContext(financeContext);
 
-    const deleteExpenseHandler= async()=>{
-        try {
-            await deleteExpenseCategory(expense.id)
-        } catch (error) {
-            console.log(error.message)
-        }
+  const deleteExpenseHandler = async () => {
+    try {
+      await deleteExpenseCategory(expense.id);
+      toast.success("Expense category deleted successfully.");
+    } catch (error) {
+      console.log(error.message);
+      toast.error(error.message);
     }
+  };
 
   const deleteExpenseItemHandler = async (item) => {
     try {
@@ -27,12 +30,13 @@ function ViewExpenseModal({ show, onClose, expense }) {
       const updatedExpense = {
         items: [...updatedItems],
         total: expense.total - item.amount,
-
       };
 
-      await deleteExpenseItem(updatedExpense, expense.id)
+      await deleteExpenseItem(updatedExpense, expense.id);
+      toast.success("Expense item removed successfully.");
     } catch (error) {
       console.log(error.message);
+       toast.error(error.message);
     }
   };
 
@@ -40,7 +44,9 @@ function ViewExpenseModal({ show, onClose, expense }) {
     <Modal show={show} onClose={onClose}>
       <div className="flex items-center justify-between">
         <h2 className="text-4xl">{expense.title}</h2>
-        <button onClick={deleteExpenseHandler} className="btn btn-danger">Delete</button>
+        <button onClick={deleteExpenseHandler} className="btn btn-danger">
+          Delete
+        </button>
       </div>
 
       <div>
