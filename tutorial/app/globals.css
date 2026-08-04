@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 @layer base {
-  body {
-    @apply bg-slate-900 text-white relative;
+  html{
+    scroll-behavior: smooth;
   }
 
   button {

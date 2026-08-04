@@ -28,6 +28,10 @@ export default function Home() {
   const { user } = useContext(authContext);
 
   useEffect(() => {
+    document.title = "Finance Tracker";
+  }, []);
+
+  useEffect(() => {
     const newBalance =
       income.reduce((total, i) => {
         return total + i.amount;
@@ -39,8 +43,8 @@ export default function Home() {
     setBalance(newBalance);
   }, [expenses, income]);
 
-  if(!user){
-    return <SignIn/>
+  if (!user) {
+    return <SignIn />;
   }
   return (
     <>
@@ -93,6 +97,7 @@ export default function Home() {
 
         {/* Chart */}
         <section className="py-6">
+          <a id="stats" />
           <h3 className="text-2xl">Stats</h3>
           <div className="w-1/2 mx-auto">
             <Doughnut
